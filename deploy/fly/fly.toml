@@ -1,0 +1,29 @@
+# Fly stage app. Deploy from the repository root; see deploy/fly/README.md.
+app = "grounded-qa-stage-7c49"
+primary_region = "iad"
+
+[build]
+  # Relative to this file. The build context is still the repository root.
+  dockerfile = "Dockerfile"
+
+[http_service]
+  # Caddy, not uvicorn. uvicorn stays on 127.0.0.1:8099 inside the machine.
+  internal_port = 8080
+  force_https = true
+  # The machine stops when idle. On wake, uvicorn needs a few seconds behind Caddy,
+  # so a brief failing health check after a cold start is expected.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "256mb"
