@@ -3,13 +3,13 @@
 Golden-set QA for LLM document extraction: value accuracy, evidence grounding,
 fabricated-fact detection, and regression gating across prompt revisions.
 
-**Live:** [qa.nedum.xyz](https://qa.nedum.xyz) · **Author:** [Chukwunedum Davidson](https://nedum.xyz)
+**Author:** [Chukwunedum Davidson](https://nedum.xyz)
 
 ---
 
 ## The page
 
-[qa.nedum.xyz](https://qa.nedum.xyz) is written for the person the link is sent
+The page is written for the person the link is sent
 to, not for whoever runs the CI. It takes the form a finance reader already trusts
 for this job: an auditor's working paper, where every figure is traced to its
 source and ticked.
