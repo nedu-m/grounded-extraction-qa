@@ -64,8 +64,17 @@ if [ -n "${DEEPSEEK_API_KEY:-}" ]; then
   echo "==> writing the environment file (key supplied)"
   # umask 077 before the redirect so the file is 0600 from the moment it exists,
   # and printf rather than echo so the key is not interpreted.
-  printf 'umask 077\nDEEPSEEK_API_KEY=%s\nGEQ_LLM_MODEL=%s\n' \
+  # Since 2026-11-05 the real DeepSeek key lives in the ksecd broker on the host. The service
+  # holds only a scoped token (ksec_geq_...) and reaches DeepSeek through the broker's proxy.
+  # Rotate the real key with `ksec edit deepseek && ksec push deepseek`, not here.
+  case "$DEEPSEEK_API_KEY" in
+    ksec_*) GEQ_LLM_BASE_URL="${GEQ_LLM_BASE_URL:-http://127.0.0.1:8787/p/deepseek}" ;;
+    *) say "warning: writing a raw vendor key; prefer a ksecd token (ssh $HOST sudo ksecd-admin token issue geq 90)" ;;
+  esac
+  printf 'umask 077\nDEEPSEEK_API_KEY=%s\nGEQ_LLM_MODEL=%s\n%s' \
     "$DEEPSEEK_API_KEY" "${GEQ_LLM_MODEL:-deepseek-v4-pro}" \
+    "${GEQ_LLM_BASE_URL:+GEQ_LLM_BASE_URL=$GEQ_LLM_BASE_URL
+}" \
     | ssh "$HOST" "cat > '$REMOTE_DIR/.env.tmp' && mv '$REMOTE_DIR/.env.tmp' '$REMOTE_DIR/.env'"
   say "wrote $REMOTE_DIR/.env as 0600"
 else
